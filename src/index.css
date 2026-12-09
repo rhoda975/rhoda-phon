@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent: #D95B96;
+}
+
+html {
+  background: #270D20;
+  scroll-behavior: smooth;
+}
+
+/* NOTE: no background on body. The colour lives on <html> only, otherwise body paints
+   over the fixed starfield layer (z-index -10) and hides the stars. */
+body {
+  margin: 0;
+  color: #FFF0F6;
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(217, 91, 150, 0.5);
+  color: #fff;
+}
+
+/* Hide native cursor only on devices with a fine pointer (custom cursor active) */
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor,
+  body.custom-cursor a,
+  body.custom-cursor button {
+    cursor: none;
+  }
+}
+
+@layer components {
+  /* Glass look WITHOUT backdrop-filter (that is what makes pages lag over animated backgrounds) */
+  .glass {
+    @apply rounded-2xl border border-white/10;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    transition: box-shadow 0.3s ease, translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+  }
+  /* `translate` (not transform) so the lift also works on elements Framer Motion animates */
+  .glass-hover {
+    position: relative;
+  }
+  /* spotlight that follows the cursor (position set by CursorGlow) */
+  .glass-hover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(243, 173, 201, 0.16), transparent 65%);
+  }
+  .glass-hover:hover::before {
+    opacity: 1;
+  }
+  .glass-hover:hover {
+    border-color: rgba(217, 91, 150, 0.5);
+    box-shadow: 0 0 28px -6px rgba(217, 91, 150, 0.5);
+    translate: 0 -4px;
+  }
+  /* cards that already tilt in 3D don't also lift (the two together made the edge flicker) */
+  .glass-hover.no-lift:hover {
+    translate: none;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-blue-500;
+  }
+  .btn-outline {
+    @apply inline-flex items-center gap-2 rounded-full border border-blue-500/60 px-6 py-3 text-sm font-semibold text-blue-300 transition hover:-translate-y-0.5 hover:bg-blue-500/10;
+  }
+  .section-title {
+    @apply text-4xl font-extrabold tracking-tight text-white sm:text-5xl;
+  }
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-blue-400;
+  }
+  .text-gradient-blue {
+    @apply bg-gradient-to-r from-blue-400 via-blue-500 to-indigo-400 bg-clip-text text-transparent;
+  }
+}
+
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-track {
+  animation: marquee 50s linear infinite;
+  will-change: transform;
+}
+@keyframes eq {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq 0.8s ease-in-out infinite alternate;
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow {
+  animation: spin-slow 9s linear infinite;
+}
+
+@keyframes nebula-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vw, -4vh, 0) scale(1.12); }
+}
+.nebula {
+  animation: nebula-drift 38s ease-in-out infinite;
+  will-change: transform;
+}
+.nebula-b {
+  animation-duration: 52s;
+  animation-direction: reverse;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.float { animation: float 5.5s ease-in-out infinite; }
+
+@keyframes shimmer {
+  to { background-position: 300% 0; }
+}
+.text-shimmer {
+  background-image: linear-gradient(90deg, #F3ADC9, #D95B96, #FFF0F6, #F3ADC9, #D95B96);
+  background-size: 300% 100%;
+  animation: shimmer 9s linear infinite;
+}
+
+@keyframes badge-swing {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.badge-swing {
+  animation: badge-swing 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee-track, .eq-bar, .spin-slow, .badge-swing, .float, .text-shimmer, .nebula { animation: none; }
+}
